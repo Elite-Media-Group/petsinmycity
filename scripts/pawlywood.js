@@ -17,15 +17,15 @@ module.exports = function buildPawlywood(out) {
       <a href="${esc(c.tiktok)}" target="_blank" rel="noopener noreferrer" aria-label="Watch ${esc(c.stars)} on TikTok (opens in new tab)">▶ TikTok ↗</a>
       <a href="${esc(c.instagram)}" target="_blank" rel="noopener noreferrer" aria-label="Watch ${esc(c.stars)} on Instagram (opens in new tab)">◎ Instagram ↗</a>
     </div>`;
-    const videos = c.videos.map(([id,title]) => {
+    const videos = c.videos.map(([id,title,description]) => {
       if (!/^[A-Za-z0-9_-]{11}$/.test(id)) throw Error('Invalid video ID');
       return `<figure><iframe title="${esc(title)}" src="https://www.youtube-nocookie.com/embed/${id}?playsinline=1&amp;rel=0" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-      <figcaption>${esc(title)}<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></figcaption></figure>`;
+      <figcaption>${esc(title)}${description ? '<span class="synopsis">'+esc(description)+'</span>' : ''}<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></figcaption></figure>`;
     }).join('\n');
-    const shorts = (c.tiktoks || []).map(([id,title]) => {
+    const shorts = (c.tiktoks || []).map(([id,title,description]) => {
       if (!/^\d{18,20}$/.test(id)) throw Error('Invalid TikTok post ID');
       return `<figure><iframe title="TikTok: ${esc(title)}" src="https://www.tiktok.com/player/v1/${id}?autoplay=0&amp;controls=1&amp;rel=0" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>
-      <figcaption>${esc(title)}<a href="${esc(c.tiktok.replace(/\/$/,''))}/video/${id}" target="_blank" rel="noopener noreferrer">Open on TikTok ↗</a></figcaption></figure>`;
+      <figcaption>${esc(title)}${description ? '<span class="synopsis">'+esc(description)+'</span>' : ''}<a href="${esc(c.tiktok.replace(/\/$/,''))}/video/${id}" target="_blank" rel="noopener noreferrer">Open on TikTok ↗</a></figcaption></figure>`;
     }).join('\n');
     const profile = template.replace(/<title>.*?<\/title>/,'<title>'+esc(c.stars)+' | Pawlywood | Pets In My City</title>')
       .replace(/<meta name="description".*?>/,'<meta name="description" content="'+esc(c.intro)+'">')
@@ -36,7 +36,7 @@ module.exports = function buildPawlywood(out) {
         <h1>${esc(c.stars)}</h1>
         <article>${photo}<section><small>${esc(c.heading)} · @${esc(c.handle)}</small>
         <h2>${esc(c.storyTitle)}</h2>${c.story.map(p=>'<p>'+esc(p)+'</p>').join('')}</section></article>
-        <div class="films"><h2>Now showing on YouTube</h2><div class="reels">${videos}</div>
+        <div class="films"><p>Press play to watch right here on Pets In My City.</p><h2>YouTube picks</h2><div class="reels">${videos}</div>
         ${shorts ? '<h2>TikTok picks</h2><div class="reels tiktoks">'+shorts+'</div>' : ''}</div>
         <div class="follow"><h2>Follow @${esc(c.handle)}</h2>${social}</div>
       </main>`);
