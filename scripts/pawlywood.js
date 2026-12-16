@@ -34,7 +34,7 @@ module.exports = function buildPawlywood(out) {
         const embed=yt?'https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&rel=0':'https://www.tiktok.com/player/v1/'+id+'?autoplay=0&controls=1&rel=0';
         const image=yt?'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg':origin+c.image;
         const player=loading=>`<iframe title="${network}: ${esc(title)}" src="${esc(embed)}" loading="${loading}" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-        const external=`<a href="${esc(original)}" target="_blank" rel="noopener noreferrer">Open on ${network} ↗</a>`;
+        const external=yt ? '' : `<a href="${esc(original)}" target="_blank" rel="noopener noreferrer">Open on ${network} ↗</a>`;
         const card=`<figure>${player('lazy')}<figcaption>${f?'<a class="read" href="'+link+'">'+esc(title)+' →</a>':esc(title)}<span class="synopsis">${esc(description)}</span>${f?'<a class="storyLink" href="'+link+'">Read the story &amp; watch →</a>':''}${external}</figcaption></figure>`;
         entries.push({id,title,description,network,link,slug,f,original,embed,image,player,external,card});
       }
