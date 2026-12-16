@@ -22,6 +22,11 @@ module.exports = function buildPawlywood(out) {
       return `<figure><iframe title="${esc(title)}" src="https://www.youtube-nocookie.com/embed/${id}?playsinline=1&amp;rel=0" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
       <figcaption>${esc(title)}<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></figcaption></figure>`;
     }).join('\n');
+    const shorts = (c.tiktoks || []).map(([id,title]) => {
+      if (!/^\d{18,20}$/.test(id)) throw Error('Invalid TikTok post ID');
+      return `<figure><iframe title="TikTok: ${esc(title)}" src="https://www.tiktok.com/player/v1/${id}?autoplay=0&amp;controls=1&amp;rel=0" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>
+      <figcaption>${esc(title)}<a href="${esc(c.tiktok.replace(/\/$/,''))}/video/${id}" target="_blank" rel="noopener noreferrer">Open on TikTok ↗</a></figcaption></figure>`;
+    }).join('\n');
     const profile = template.replace(/<title>.*?<\/title>/,'<title>'+esc(c.stars)+' | Pawlywood | Pets In My City</title>')
       .replace(/<meta name="description".*?>/,'<meta name="description" content="'+esc(c.intro)+'">')
       .replace('https://petsinmycity.com/pawlywood/"','https://petsinmycity.com'+route+'"')
@@ -31,7 +36,8 @@ module.exports = function buildPawlywood(out) {
         <h1>${esc(c.stars)}</h1>
         <article>${photo}<section><small>${esc(c.heading)} · @${esc(c.handle)}</small>
         <h2>${esc(c.storyTitle)}</h2>${c.story.map(p=>'<p>'+esc(p)+'</p>').join('')}</section></article>
-        <div class="films"><h2>Now showing</h2><div class="reels">${videos}</div></div>
+        <div class="films"><h2>Now showing on YouTube</h2><div class="reels">${videos}</div>
+        ${shorts ? '<h2>TikTok picks</h2><div class="reels tiktoks">'+shorts+'</div>' : ''}</div>
         <div class="follow"><h2>Follow @${esc(c.handle)}</h2>${social}</div>
       </main>`);
     const dir = path.join(root,c.slug);
