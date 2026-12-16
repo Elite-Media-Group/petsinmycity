@@ -108,6 +108,7 @@ function build(){
  const topicRoutes=require('./build-editorial').buildTopics({page,write,esc,link,finder,root:ROOT});
  const regionalRoutes = buildOceanCounty({ page, write, esc, link, finder });
  fs.writeFileSync(path.join(OUT,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
+ require("./pawlywood")(OUT);
  const urls=[];function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())walk(p);else if(e.name==='index.html'){const h=fs.readFileSync(p,'utf8');if(!/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(h))urls.push('/'+path.relative(OUT,p).split(path.sep).join('/').replace(/index\.html$/,''));}}}walk(OUT);
  const old=fs.readFileSync(path.join(ROOT,'sitemap.xml'),'utf8');const oldDates=new Map([...old.matchAll(/<url>\s*<loc>(.*?)<\/loc>\s*<lastmod>(.*?)<\/lastmod>/gs)].map(x=>[x[1],x[2]]));
  const updatedNewJersey = new Set(['/states/new-jersey/', ...njRoutes, ...nj.searchIndex.map(town => town[2])]);
