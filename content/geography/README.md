@@ -30,6 +30,6 @@ Do not invent shelter endorsements, prices, best-provider rankings, opening hour
 
 Six existing city URLs remain canonical: Austin, Chicago, Denver, Houston, Phoenix and Seattle. Other routes are `/cities/<state>/<city>/` to prevent same-name city collisions. The six legacy source documents mirror their generated resource pages and keep the existing contact form pathway.
 
-The contact form component preserves the existing unchecked consent and awaited HubSpot response behavior. Its browser client is extracted at build time from the existing form implementation in `assets/script.js`; generated guides do not load the unrelated global promotional banners or welcome overlay. Lucy remains available through the existing widget and dedicated page. No live form submission or paid AI request is part of build testing.
+The contact form component preserves the existing unchecked consent and confirmed Loop CRM receipt behavior. Its browser client is extracted at build time from the existing form implementation in `assets/script.js`; generated guides do not load the unrelated global promotional banners or welcome overlay. Lucy remains available through the existing widget and dedicated page. No live form submission or paid AI request is part of build testing.
 
 Source data is committed for deterministic offline builds. Update the reviewed date and release/sitemap date only when content changes are actually reviewed. Re-run build, source/route/metadata checks and relevant tests before publishing.
