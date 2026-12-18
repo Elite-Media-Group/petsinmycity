@@ -135,7 +135,7 @@ test('invalid fields block submission and are announced', async () => {
   }
 });
 
-test('a valid submission posts to HubSpot and waits for the response', async () => {
+test('a valid submission posts to Loop and waits for a CRM receipt', async () => {
   let resolveRequest;
   const { win, fetchCalls } = await boot(function () {
     return new Promise(function (resolve) { resolveRequest = resolve; });
@@ -144,10 +144,11 @@ test('a valid submission posts to HubSpot and waits for the response', async () 
   submit(win);
 
   assert.equal(fetchCalls.length, 1);
-  assert.match(fetchCalls[0].url, /api\.hsforms\.com/);
+  assert.equal(fetchCalls[0].url, '/.netlify/functions/website-lead-intake');
   const sent = JSON.parse(fetchCalls[0].init.body);
-  assert.ok(sent.fields.some(function (f) { return f.name === 'phone'; }));
-  assert.equal(sent.legalConsentOptions.consent.consentToProcess, true);
+  assert.equal(sent.phone, '+13125550142');
+  assert.equal(sent.consent, true);
+  assert.equal(sent.landingPath, '/cities/chicago/');
 
   // While in flight: busy, not successful.
   const button = win.document.querySelector('button[type="submit"]');
@@ -155,7 +156,7 @@ test('a valid submission posts to HubSpot and waits for the response', async () 
   assert.equal(button.getAttribute('aria-busy'), 'true');
   assert.ok(!/in touch|thanks/i.test(status(win).textContent), status(win).textContent);
 
-  resolveRequest({ ok: true, status: 200 });
+  resolveRequest({ ok: true, status: 200, json: async () => ({ accepted: true }) });
   await new Promise(function (r) { setTimeout(r, 0); });
 
   assert.match(status(win).textContent, /Thanks/i);
@@ -212,7 +213,7 @@ test('a timeout is reported as retryable, not as success', async () => {
 });
 
 test('analytics carry no personal data', async () => {
-  const { win, events } = await boot(function () { return Promise.resolve({ ok: true, status: 200 }); });
+  const { win, events } = await boot(function () { return Promise.resolve({ ok: true, status: 200, json: async () => ({ accepted: true }) }); });
   fill(win, { name: 'Jordan Blake', phone: '(312) 555-0199', zip: '60614', pet: 'cat' });
   submit(win);
   await new Promise(function (r) { setTimeout(r, 0); });
@@ -248,7 +249,7 @@ test('failure analytics carry only a coarse reason', async () => {
 });
 
 test('success copy does not promise that a vet will make contact', async () => {
-  const { win } = await boot(function () { return Promise.resolve({ ok: true, status: 200 }); });
+  const { win } = await boot(function () { return Promise.resolve({ ok: true, status: 200, json: async () => ({ accepted: true }) }); });
   fill(win);
   submit(win);
   await new Promise(function (r) { setTimeout(r, 0); });
