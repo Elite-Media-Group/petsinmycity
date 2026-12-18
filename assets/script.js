@@ -64,13 +64,13 @@ window.location.href = '/states/?q=' + encodeURIComponent(q);
 /* ---------------------------------------------------------------------------
  * Vet lead form
  *
- * Previously this fired a HubSpot request, swallowed every failure with an
+ * Previously this fired a legacy provider request, swallowed every failure with an
  * empty .catch(), and immediately replaced the form with "A local vet will be
  * in touch shortly." That told visitors a submission had succeeded when it may
  * have failed, and promised an outcome the site does not control.
  *
  * Now:
- *   - the HubSpot response is awaited, and success is shown only on a confirmed
+ *   - the legacy provider response is awaited, and success is shown only on a confirmed
  *     2xx;
  *   - a failure shows a retryable error and keeps the visitor's answers;
  *   - nothing is sent until an unchecked consent box is ticked;
@@ -418,134 +418,53 @@ if(si){si.addEventListener('keydown', function(e){if(e.key==='Enter'){e.preventD
 
 function injectEmailCapture(){
 if (document.getElementById('pimc-email-capture')) return;
-if (!document.getElementById('site-footer')) return;
-var section = document.createElement('div');
-section.id = 'pimc-email-capture';
-section.innerHTML =
-'<div style="background:linear-gradient(135deg,#92400e 0%,#f59e0b 100%);padding:48px 24px;text-align:center">' +
-'<div style="max-width:560px;margin:0 auto">' +
-'<p style="font-family:Inter,sans-serif;font-size:0.8rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.8);margin-bottom:8px">' +
-'&#128062; Join Our Community' +
-'</p>' +
-'<h2 style="font-family:Inter,sans-serif;font-weight:800;font-size:1.6rem;color:white;margin-bottom:8px">' +
-'Get Free Access to the PetsInMyCity Pet Emergency Planner' +
-'</h2>' +
-'<p style="font-family:Inter,sans-serif;font-size:0.95rem;color:rgba(255,255,255,0.9);margin-bottom:24px;line-height:1.6">' +
-'Create, save, and print a personalized emergency plan for your pet in minutes.' +
-'</p>' +
-'<ul style="list-style:none;padding:0;margin:0 auto 20px;max-width:420px;text-align:left;">' +
-'<li style="font-family:Inter,sans-serif;font-size:0.95rem;color:rgba(255,255,255,0.95);margin-bottom:8px;">\u2705 Personalized For Your Pet</li>' +
-'<li style="font-family:Inter,sans-serif;font-size:0.95rem;color:rgba(255,255,255,0.95);margin-bottom:8px;">\u2705 Save & Print Anytime</li>' +
-'<li style="font-family:Inter,sans-serif;font-size:0.95rem;color:rgba(255,255,255,0.95);margin-bottom:8px;">\u2705 Emergency Contact Storage</li>' +
-'<li style="font-family:Inter,sans-serif;font-size:0.95rem;color:rgba(255,255,255,0.95);margin-bottom:8px;">\u2705 Medication Tracking</li>' +
-'<li style="font-family:Inter,sans-serif;font-size:0.95rem;color:rgba(255,255,255,0.95);margin-bottom:8px;">\u2705 Disaster Preparedness Checklist</li>' +
-'<li style="font-family:Inter,sans-serif;font-size:0.95rem;color:rgba(255,255,255,0.95);margin-bottom:8px;">\u2705 Completely Free</li>' +
-'</ul>' +
-'<div class="hs-form-frame" data-region="na2" data-form-id="35e150eb-f091-4eeb-a747-ca51d4c9e76d" data-portal-id="243957727" style="margin:0 auto 8px;max-width:100%;"></div>' +
-'By providing your email address and/or phone number and checking the boxes above, you agree to receive email communications and/or text messages from PetsInMyCity.com, owned and operated by Elite Media Group LLC. Communications may include newsletters, pet care tips, local pet resources, exclusive deals, product recommendations, pet alerts, and other updates relevant to pet owners. Message frequency varies. Message and data rates may apply for text messages. You are not required to provide your phone number or agree to receive text messages as a condition of any purchase or service. You may unsubscribe from emails at any time by clicking the unsubscribe link in any email. You may opt out of text messages at any time by replying STOP. For help, reply HELP or contact us at hello@elitemediagroup.io. View our Privacy Policy at <a href="/privacy/" style="color:#92400e">petsinmycity.com/privacy</a>.' +
-'</p>' +
-'</div>' +
-'</div>';
 var footer = document.getElementById('site-footer');
+if (!footer) return;
+var section = document.createElement('section');
+section.id = 'pimc-email-capture';
+section.setAttribute('aria-labelledby', 'pimc-planner-heading');
+section.innerHTML =
+'<div style="background:#92400e;color:#fff;padding:48px 24px;text-align:center">' +
+'<div style="max-width:560px;margin:0 auto">' +
+'<h2 id="pimc-planner-heading">Free Pet Emergency Planner</h2>' +
+'<p>Create, save, and print a personalized emergency plan for your pet.</p>' +
+'<p><a class="btn btn-primary" href="/pet-emergency-planner/">Open the free planner</a></p>' +
+'<form id="pimc-newsletter-form" method="post" action="/.netlify/functions/pets-newsletter">' +
+'<h3>Optional email updates</h3>' +
+'<p><label for="pimc-newsletter-email">Email address</label> ' +
+'<input type="email" id="pimc-newsletter-email" name="email" autocomplete="email" maxlength="254" required></p>' +
+'<p><label><input type="checkbox" name="consent" required> I agree to receive pet tips and news by email from PetsInMyCity. I can unsubscribe anytime.</label></p>' +
+'<p><a href="/privacy/" style="color:#fff">Privacy policy</a></p>' +
+'<button type="submit" class="btn btn-primary">Sign up for email updates</button>' +
+'<p id="pimc-newsletter-status" role="status"></p>' +
+'</form></div></div>';
 footer.parentNode.insertBefore(section, footer);
 
-// Load the official HubSpot embed script once
-if (!document.querySelector('script[src="https://js-na2.hsforms.net/forms/embed/243957727.js"]')) {
-var hsScript = document.createElement('script');
-hsScript.src = 'https://js-na2.hsforms.net/forms/embed/243957727.js';
-hsScript.defer = true;
-document.head.appendChild(hsScript);
-}
-if (!window.__pimcHsPlannerModal) {
-window.__pimcHsPlannerModal = true;
-var pimcModalShown = false;
-function pimcShowPlannerModal() {
+var form = section.querySelector('form');
+var status = form.querySelector('#pimc-newsletter-status');
+var button = form.querySelector('button');
+form.addEventListener('submit', async function(event){
+event.preventDefault();
+if (button.disabled || !form.reportValidity()) return;
+var email = form.elements.namedItem('email');
+var consent = form.elements.namedItem('consent');
+button.disabled = true;
+status.textContent = 'Saving your signup…';
 try {
-if (document.getElementById('pimc-planner-modal')) return;
-var overlay = document.createElement('div');
-overlay.id = 'pimc-planner-modal';
-overlay.setAttribute('role', 'dialog');
-overlay.setAttribute('aria-modal', 'true');
-overlay.setAttribute('aria-labelledby', 'pimc-planner-modal-title');
-overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(26,26,26,0.55);font-family:Inter,sans-serif';
-var card = document.createElement('div');
-card.style.cssText = 'background:#fff;max-width:420px;width:100%;border-radius:16px;padding:32px 28px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.25);position:relative;border-top:6px solid #f59e0b';
-card.innerHTML =
-'<button type="button" id="pimc-planner-modal-close" aria-label="Close" style="position:absolute;top:12px;right:14px;background:none;border:none;font-size:1.4rem;line-height:1;color:#9ca3af;cursor:pointer;padding:4px 8px">&#10005;</button>' +
-'<h2 id="pimc-planner-modal-title" style="font-family:Inter,sans-serif;font-weight:800;font-size:1.35rem;color:#1a1a1a;margin:4px 0 12px">Your Pet Emergency Planner Is Ready &#128062;</h2>' +
-'<p style="font-family:Inter,sans-serif;font-size:0.98rem;color:#4b5563;line-height:1.6;margin:0 0 22px">Thanks for joining PetsInMyCity. Click below to open your free Pet Emergency Planner.</p>' +
-'<a href="/pet-emergency-planner" id="pimc-planner-modal-btn" style="display:inline-block;background:#f59e0b;color:#fff;font-family:Inter,sans-serif;font-weight:700;font-size:1rem;padding:14px 32px;border-radius:10px;text-decoration:none;box-shadow:0 6px 16px rgba(245,158,11,0.35)">Open My Free Planner</a>' +
-'<div style="margin-top:16px"><a href="/pet-emergency-planner" target="_blank" rel="noopener" style="font-family:Inter,sans-serif;font-size:0.82rem;color:#92400e;text-decoration:underline">Open planner in a new tab</a></div>';
-overlay.appendChild(card);
-function pimcCloseModal() {
-if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
-document.removeEventListener('keydown', onKey);
-}
-function onKey(e) { if (e.key === 'Escape') pimcCloseModal(); }
-overlay.addEventListener('click', function(e) { if (e.target === overlay) pimcCloseModal(); });
-document.addEventListener('keydown', onKey);
-document.body.appendChild(overlay);
-var closeBtn = document.getElementById('pimc-planner-modal-close');
-if (closeBtn) { closeBtn.addEventListener('click', pimcCloseModal); }
-var primaryBtn = document.getElementById('pimc-planner-modal-btn');
-if (primaryBtn) { primaryBtn.focus(); }
-} catch (err) {}
-}
-function pimcTriggerPlannerModal(source) {
-if (pimcModalShown) return;
-pimcModalShown = true;
-try { console.log('[PIMC] HubSpot form submitted detected via', source, '- showing planner modal'); } catch (e) {}
-pimcShowPlannerModal();
-}
-// 1) HubSpot postMessage detection (covers hsFormCallback + common submitted event names)
-window.addEventListener('message', function(ev){
-try {
-var data = ev && ev.data;
-if (typeof data === 'string') {
-try { data = JSON.parse(data); } catch (e) { return; }
-}
-if (!data || typeof data !== 'object') return;
-var name = data.eventName || data.type || data.event || '';
-var isHs = data.type === 'hsFormCallback' || data.type === 'hs-form-callback' || ('hsFormGuid' in data) || ('formGuid' in data) || ('conversionId' in data);
-var isSubmitted = name === 'onFormSubmitted' || name === 'onFormSubmit' || name === 'onFormSubmittedAsync' || (typeof name === 'string' && name.toLowerCase().indexOf('submitt') !== -1);
-if (isHs || isSubmitted) { try { console.log('[PIMC] HubSpot message payload:', data); } catch (e) {} }
-if ((isHs && isSubmitted) || (data.type === 'hsFormCallback' && isSubmitted)) {
-pimcTriggerPlannerModal('postMessage:' + name);
-}
-} catch (e) {}
+var response = await fetch(form.getAttribute('action'), {
+method: 'POST', headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ email: email.value.trim(), consent: consent.checked, sourcePath: location.pathname })
 });
-// 2) Fallback: watch #pimc-email-capture for HubSpot's submitted / thank-you state
-function pimcWatchThankYou() {
-try {
-var container = document.getElementById('pimc-email-capture');
-if (!container || typeof MutationObserver === 'undefined') return;
-function pimcCheckSubmitted() {
-try {
-if (pimcModalShown) return true;
-if (container.querySelector('.submitted-message, .hs-submitted-message, .hs_submitted, [data-hs-forms-submitted], .hbspt-form .submitted-message')) {
-pimcTriggerPlannerModal('mutationObserver:submitted-message');
-return true;
+if (!response.ok || (await response.json()).accepted !== true) throw new Error();
+status.textContent = 'You’re signed up for PetsInMyCity email updates.';
+email.disabled = true;
+consent.disabled = true;
+if (typeof window.pimcTrack === 'function') window.pimcTrack('newsletter_signup', { method: 'loop_form' });
+} catch (error) {
+status.textContent = 'We couldn’t confirm your signup. Please try again.';
+button.disabled = false;
 }
-var form = container.querySelector('form');
-if (form && form.style && form.style.display === 'none' && container.textContent && container.textContent.length > 0) {
-pimcTriggerPlannerModal('mutationObserver:form-hidden');
-return true;
-}
-} catch (e) {}
-return false;
-}
-var observer = new MutationObserver(function(){
-if (pimcCheckSubmitted() && observer) { observer.disconnect(); }
 });
-observer.observe(container, { childList: true, subtree: true, attributes: true });
-} catch (e) {}
-}
-if (document.readyState === 'loading') {
-document.addEventListener('DOMContentLoaded', pimcWatchThankYou);
-} else {
-pimcWatchThankYou();
-}
-}
 }
 
 function injectTopBanner() {
