@@ -52,14 +52,5 @@
           if((a.hasAttribute && a.hasAttribute('data-cta')) || a.tagName === 'BUTTON' || /(btn|cta|button)/.test(a.className || '')){ pimcTrack('cta_click', { cta_label: (a.getAttribute && a.getAttribute('data-cta')) || textOf(a), link_text: textOf(a), destination_url: href || '' }); return; }
           if(href && isExt(href)){ pimcTrack('outbound_click', { destination_url: href, link_text: textOf(a) }); }
     }, true);
-    var hsV = false, hsS = false;
-    window.addEventListener('message', function(e){
-          var d = e && e.data; if(!d || typeof d !== 'object'){ return; }
-          var ty = d.type, nm = d.eventName;
-          if(ty === 'hsFormCallback' || ty === 'hs-form-callback'){
-                  if((nm === 'onFormReady' || nm === 'onFormDefinitionFetchSuccess') && !hsV){ hsV = true; pimcTrack('form_view', { form_type: 'hubspot', form_location: location.pathname }); }
-                  if((nm === 'onFormSubmit' || nm === 'onFormSubmitted') && !hsS){ hsS = true; pimcTrack('newsletter_signup', { method: 'hubspot', form_location: location.pathname }); pimcTrack('generate_lead', { method: 'hubspot' }); }
-          }
-    });
     window.pimcTrackTool = function(toolName, action, extra){ pimcTrack('tool_usage', Object.assign({ tool_name: toolName || location.pathname, tool_action: action || 'use' }, extra || {})); };
 })();
