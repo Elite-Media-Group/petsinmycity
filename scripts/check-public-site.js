@@ -3,6 +3,7 @@ const fs=require('fs');const path=require('path');const vm=require('vm');const {
 const ROOT=path.resolve(__dirname,'..');const OUT=path.join(ROOT,'dist');
 const states=require('../content/geography/states.json');const {cityRoute,stateRoute}=require('./build-site');
 const errors=[];
+const legacyMarketing = /(?:hubspot\.com|hubspotusercontent\.net|hsforms\.(?:com|net)|hs-scripts\.com|hs-analytics\.net|hbspt\.forms|hs-form-frame)/i;
 for(const asset of ['vet-request-client.js','city-routes.js','geography.js','site-shell.js']){try{new vm.Script(fs.readFileSync(path.join(OUT,'assets',asset),'utf8'));}catch(e){errors.push('Generated browser asset failed parsing: '+asset+' '+e.message);}}const pages=[];const titles=new Set();const descriptions=new Set();const canonicals=new Set();
 function check(ok,message){if(!ok)errors.push(message);}
 function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())walk(p);else if(e.name==='index.html')pages.push(p);}}walk(OUT);
@@ -12,6 +13,10 @@ for(const s of states){check(s.cities.length>0,'Empty state '+s.name);check(s.ci
 // Keep DOM validation bounded: each worker exits after a small page batch.
 if(!process.env.PIMC_PUBLIC_CHECK_CHILD){
  const combined=[];let indexable=0;
+ for(const asset of ['script.js','analytics.js','vet-request-client.js']){
+  check(!legacyMarketing.test(fs.readFileSync(path.join(OUT,'assets',asset),'utf8')),
+   'Legacy marketing integration in '+asset);
+ }
  for(let start=0;start<pages.length;start+=20){
   const result=spawnSync(process.execPath,[__filename],{env:{...process.env,PIMC_PUBLIC_CHECK_CHILD:'1',PIMC_PUBLIC_CHECK_START:String(start)},encoding:'utf8',maxBuffer:4*1024*1024});
   if(result.status!==0){console.error(result.stderr||result.stdout||'Public validation worker failed');process.exit(1);}
@@ -24,6 +29,7 @@ if(!process.env.PIMC_PUBLIC_CHECK_CHILD){
 const start=Number(process.env.PIMC_PUBLIC_CHECK_START||0);pages.splice(0,start);pages.splice(20);const metadata=[];
 const siteMap=fs.readFileSync(path.join(OUT,'sitemap.xml'),'utf8');let indexed=0;
 for(const file of pages){const rel=path.relative(OUT,file);const route='/'+rel.replace(/index\.html$/,'').split(path.sep).join('/');const html=fs.readFileSync(file,'utf8');const dom=new JSDOM(html);const d=dom.window.document;
+ check(!legacyMarketing.test(html),'Legacy marketing integration in '+rel);
  check(d.querySelectorAll('h1').length===1,'H1 count '+rel);const title=d.title;check(title&&!titles.has(title),'Missing/duplicate title '+rel);titles.add(title);
  const desc=d.querySelector('meta[name="description"]')?.content;check(desc&&!descriptions.has(desc),'Missing/duplicate description '+rel);descriptions.add(desc);
  const noindex=d.querySelector('meta[name="robots"]')?.content.includes('noindex');
