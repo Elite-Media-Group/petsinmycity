@@ -5,7 +5,7 @@
  *
  * Regression targets:
  *   - the old code showed "A local vet will be in touch shortly" immediately,
- *     before the HubSpot request resolved, and swallowed every failure with an
+ *     before the legacy request resolved, and swallowed every failure with an
  *     empty .catch();
  *   - there was no consent control at all.
  */
@@ -305,4 +305,29 @@ test('no page still promises "a local vet will be in touch"', async () => {
     const source = fs.readFileSync(file, 'utf8');
     assert.ok(!/local vet will be in touch/i.test(source), file);
   }
+});
+
+test('the planner is accessible before any opt-in and newsletter success requires a storage receipt', async () => {
+  let accepted = false;
+  const { win, fetchCalls } = await boot(async () => ({
+    ok: true, json: async () => ({ accepted }),
+  }));
+  const section = win.document.getElementById('pimc-email-capture');
+  const form = section.querySelector('form');
+  const consent = form.elements.namedItem('consent');
+  const status = section.querySelector('[role="status"]');
+  assert.equal(section.querySelector('a[href="/pet-emergency-planner/"]').textContent, 'Open the free planner');
+  assert.equal(consent.checked, false);
+  form.elements.namedItem('email').value = 'qa@example.com';
+  form.dispatchEvent(new win.Event('submit', { cancelable: true }));
+  assert.equal(fetchCalls.length, 0);
+  consent.checked = true;
+  form.dispatchEvent(new win.Event('submit', { cancelable: true }));
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.match(status.textContent, /couldn’t confirm/);
+  assert.equal(fetchCalls[0].url, '/.netlify/functions/pets-newsletter');
+  accepted = true;
+  form.dispatchEvent(new win.Event('submit', { cancelable: true }));
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.match(status.textContent, /signed up/);
 });
