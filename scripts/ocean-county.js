@@ -4,7 +4,8 @@ const hub = '/ocean-county/';
 const checked = '2026-12-08';
 const topics = [
   {
-    slug: 'dog-friendly-beaches', title: 'LBI Dog-Friendly Beaches by Town and Season', heading: 'Can I bring my dog to the beach on LBI?',
+    slug: 'dog-friendly-beaches', title: 'Dog-Friendly Beaches on LBI: Rules by Town and Season', heading: 'Can I bring my dog to the beach on LBI?',
+    description: 'Check seasonal dog and leash rules for six Long Beach Island towns, from Barnegat Light to Beach Haven, with links to official local rules.',
     intro: 'Beach rules vary by municipality and even by access point. Check the borough or township for the beach entrance you plan to use, then confirm posted restrictions.',
     rows: [
       ['Barnegat Light', 'Borough beaches exclude dogs April 15 through September 30. The public-place ordinance specifies a leash no longer than six feet.', 'https://ecode360.com/37577929'],
@@ -46,8 +47,10 @@ function buildOceanCounty({ page, write, esc, link, finder }) {
   for (const t of topics) {
     const route = hub + t.slug + '/';
     const rows = t.rows.map(([name, answer, url]) => '<li><h3>' + esc(name) + '</h3><p>' + esc(answer) + '</p>' + link(url, 'Official source for ' + name) + '</li>').join('');
-    const content = '<section class="geo-hero"><div class="container"><h1>' + esc(t.title) + '</h1><p class="geo-lede">' + esc(t.intro) + '</p></div></section><div class="container"><section class="geo-section"><h2>' + esc(t.heading) + '</h2><ul class="geo-resources">' + rows + '</ul><p>Sources reviewed December 8, 2026.</p>' + corrections + '</section><section class="geo-section"><h2>More Ocean County pet resources</h2>' + nav + '</section></div>';
-    write(route, page(route, t.title + ' | PetsInMyCity', t.intro, content, [...crumbs, [t.title, route]], [{ '@type': 'Article', headline: t.title, dateModified: checked, author: { '@id': 'https://petsinmycity.com/#publisher' } }]));
+    const tripPrep = t.slug === 'dog-friendly-beaches' ? '<p>Traveling with your dog? Use the free ' +
+      link('/pet-emergency-planner/', 'pet emergency planner') + ' to keep your vet and emergency contacts together.</p>' : '';
+    const content = '<section class="geo-hero"><div class="container"><h1>' + esc(t.title) + '</h1><p class="geo-lede">' + esc(t.intro) + '</p></div></section><div class="container"><section class="geo-section"><h2>' + esc(t.heading) + '</h2><ul class="geo-resources">' + rows + '</ul><p>Sources reviewed December 8, 2026.</p>' + corrections + tripPrep + '</section><section class="geo-section"><h2>More Ocean County pet resources</h2>' + nav + '</section></div>';
+    write(route, page(route, t.title + ' | PetsInMyCity', t.description || t.intro, content, [...crumbs, [t.title, route]], [{ '@type': 'Article', headline: t.title, dateModified: checked, author: { '@id': 'https://petsinmycity.com/#publisher' } }]));
   }
   return [hub, ...topics.map(t => hub + t.slug + '/')];
 }
