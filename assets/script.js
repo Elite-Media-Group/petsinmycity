@@ -85,7 +85,7 @@ window.location.href = '/states/?q=' + encodeURIComponent(q);
  * contact method. Confirm both the wording and the real fulfilment process
  * before this ships - see docs/LEAD_FORM_REVIEW.md.
  * ------------------------------------------------------------------------- */
-var VET_FORM_ENDPOINT = 'https://api.hsforms.com/submissions/v3/integration/submit/243957727/243d8ca3-2c2d-484f-bf44-264f02ad446c';
+var VET_FORM_ENDPOINT = '/.netlify/functions/website-lead-intake';
 var VET_FORM_TIMEOUT_MS = 15000;
 
 function vetFormStyles(){
@@ -191,7 +191,8 @@ if(['dog','cat','other'].indexOf(pet) === -1){
 vetShowFieldError(fields.pet, 'Please choose a pet type.');
 firstBad = firstBad || fields.pet;
 }
-if(fields.consent && !fields.consent.checked){
+if(!fields.consent){ return { ok: false, firstBad: null }; }
+if(!fields.consent.checked){
 vetShowFieldError(fields.consent, 'Please tick the box so we know we may contact you.');
 firstBad = firstBad || fields.consent;
 }
@@ -214,35 +215,32 @@ button.removeAttribute('aria-busy');
 }
 }
 
-function vetPostLead(values){
+function vetPostLead(form, values){
+var digits = values.phone.replace(/\D/g, '');
 var payload = {
-fields: [
-{ name: 'firstname', value: values.name },
-{ name: 'phone', value: values.phone },
-{ name: 'zip', value: values.zip },
-{ name: 'pet_type', value: values.pet }
-],
-context: { pageUri: window.location.href, pageName: document.title },
-legalConsentOptions: {
-consent: {
-consentToProcess: true,
-text: 'I agree that Elite Media Group LLC may contact me by phone or email about finding local veterinary care.',
-communications: [{
-value: true,
-subscriptionTypeId: null,
-text: 'I agree to be contacted by phone or email about finding local veterinary care.'
-}]
-}
-}
+name: values.name,
+phone: digits.length === 10 ? '+1' + digits : '+' + digits,
+zip: values.zip,
+pet: values.pet,
+consent: true,
+landingPath: window.location.pathname
 };
+var fingerprint = JSON.stringify(payload);
+var previous = vetPendingIds.get(form);
+if(!previous || previous.fingerprint !== fingerprint){
+previous = { fingerprint: fingerprint, id: window.crypto.randomUUID() };
+vetPendingIds.set(form, previous);
+}
+payload.submissionId = previous.id;
 var options = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) };
-if(typeof AbortController === 'function'){
+if(typeof AbortController !== 'function'){ return fetch(VET_FORM_ENDPOINT, options); }
 var controller = new AbortController();
 options.signal = controller.signal;
-setTimeout(function(){ controller.abort(); }, VET_FORM_TIMEOUT_MS);
+var timeout = setTimeout(function(){ controller.abort(); }, VET_FORM_TIMEOUT_MS);
+return fetch(VET_FORM_ENDPOINT, options).finally(function(){ clearTimeout(timeout); });
 }
-return fetch(VET_FORM_ENDPOINT, options);
-}
+
+var vetPendingIds = new WeakMap();
 
 function vetFormLocation(){
 try{ return window.location.pathname; }catch(err){ return 'unknown'; }
@@ -251,7 +249,7 @@ try{ return window.location.pathname; }catch(err){ return 'unknown'; }
 function handleVetSubmit(e, formArg){
 if(e && e.preventDefault){ e.preventDefault(); }
 var form = formArg || (e && (e.currentTarget || e.target)) || document.querySelector('form.vet-form');
-if(!form){ return false; }
+if(!form || form.dataset.pimcVetSending === '1'){ return false; }
 vetFormStyles();
 form.classList.add('vet-form');
 
@@ -264,13 +262,14 @@ vetTrack('form_submission_failure', { form_name: 'vet_lead', form_location: vetF
 return false;
 }
 
+form.dataset.pimcVetSending = '1';
 vetSetBusy(form, true);
 vetSetStatus(form, '', 'Sending your request...');
 
-vetPostLead(checked.values).then(function(res){
-if(res && res.ok){
+vetPostLead(form, checked.values).then(async function(res){
+if(res && res.ok && (await res.json()).accepted === true){
 vetSetBusy(form, false);
-vetSetStatus(form, 'success', 'Thanks - we have your request. We share it with veterinary practices near ZIP ' + checked.values.zip + '. We cannot guarantee that a practice will call, so if this is urgent please contact a vet directly.');
+vetSetStatus(form, 'success', 'Thanks - we have your request for veterinary care near ZIP ' + checked.values.zip + '. We cannot guarantee that a practice will call, so if this is urgent please contact a vet directly.');
 vetTrack('form_submission_success', { form_name: 'vet_lead', form_location: vetFormLocation() });
 vetTrack('generate_lead', { method: 'vet_lead_form' });
 // Lock the form so the same lead is not sent twice, but keep it visible
@@ -280,6 +279,7 @@ return;
 }
 throw new Error('http_' + (res ? res.status : 'unknown'));
 }).catch(function(err){
+delete form.dataset.pimcVetSending;
 vetSetBusy(form, false);
 var aborted = err && (err.name === 'AbortError');
 vetSetStatus(form, 'error', aborted
