@@ -1,0 +1,174 @@
+{
+  "pilot": "EMG localized AEO pilot",
+  "site": "PetsInMyCity",
+  "sourceChecked": "2026-12-27",
+  "baselineWindow": "2026-12-20 to 2026-12-26 (complete days; data pending retrieval)",
+  "baselineGA4": null,
+  "baselineAIReferrals": null,
+  "directAssistantCitationBaseline": null,
+  "proxy": [
+    {
+      "route": "/cities/phoenix/",
+      "question": "What should I do if I find a stray dog in Phoenix?",
+      "returned": true,
+      "exactUrlObserved": false,
+      "note": "tool-result web retrieval proxy, not direct assistant citations; 10 requested, returned result coverage may be incomplete"
+    },
+    {
+      "route": "/cities/denver/",
+      "question": "What paperwork should I bring to reclaim a lost pet at Denver Animal Shelter?",
+      "returned": true,
+      "exactUrlObserved": false,
+      "note": "tool-result web retrieval proxy, not direct assistant citations; 10 requested, returned result coverage may be incomplete"
+    },
+    {
+      "route": "/cities/connecticut/hartford/",
+      "question": "How do I arrange an adoption through Hartford Animal Control?",
+      "returned": true,
+      "exactUrlObserved": false,
+      "note": "tool-result web retrieval proxy, not direct assistant citations; 10 requested, returned result coverage may be incomplete"
+    },
+    {
+      "route": "/cities/connecticut/east-hartford/",
+      "question": "Can I apply for my first East Hartford dog license online?",
+      "returned": true,
+      "exactUrlObserved": false,
+      "note": "tool-result web retrieval proxy, not direct assistant citations; 10 requested, returned result coverage may be incomplete"
+    },
+    {
+      "route": "/cities/nebraska/omaha/",
+      "question": "Are there alternatives to surrendering my pet in Omaha if I cannot afford supplies?",
+      "returned": true,
+      "exactUrlObserved": false,
+      "note": "tool-result web retrieval proxy, not direct assistant citations; 10 requested, returned result coverage may be incomplete"
+    },
+    {
+      "route": "/cities/rhode-island/pawtucket/",
+      "question": "How do I apply for a dog license in Pawtucket?",
+      "returned": true,
+      "exactUrlObserved": false,
+      "note": "tool-result web retrieval proxy, not direct assistant citations; 10 requested, returned result coverage may be incomplete"
+    },
+    {
+      "route": "/cities/south-dakota/rapid-city/",
+      "question": "What vaccination document do I need when renewing a pet license near Rapid City?",
+      "returned": true,
+      "exactUrlObserved": false,
+      "note": "tool-result web retrieval proxy, not direct assistant citations; 10 requested, returned result coverage may be incomplete"
+    },
+    {
+      "route": "/cities/seattle/",
+      "question": "Can Seattle Animal Shelter update my contact information when someone else is caring for my pet?",
+      "returned": true,
+      "exactUrlObserved": false,
+      "note": "tool-result web retrieval proxy, not direct assistant citations; 10 requested, returned result coverage may be incomplete"
+    },
+    {
+      "route": "/cities/minnesota/bloomington/",
+      "question": "What should a renter bring before adopting from Bloomington Animal Shelter?",
+      "returned": true,
+      "exactUrlObserved": false,
+      "note": "web retrieval result proxy; not AI citations"
+    },
+    {
+      "route": "/cities/washington/federal-way/",
+      "question": "Can I pay for my Federal Way pet license without using the online credit-card form?",
+      "returned": true,
+      "exactUrlObserved": false,
+      "note": "web retrieval result proxy; not AI citations"
+    }
+  ],
+  "notes": "Do not infer zero from missed reports. Ten treatment and ten observational controls; not randomized. CSH four control indexing statuses not independently verified; inherited monitoring showed 16 priority city routes indexed as of Dec 20. Pets all cohort entries are local-resource-guide. Exact web result proxy is not citation visibility. Track the actual deploy timestamp before starting post-period.",
+  "pairs": [
+    {
+      "route": "/cities/phoenix/",
+      "control": "/cities/arizona/tucson/",
+      "question": "What should I do if I find a stray dog in Phoenix?",
+      "answer": "Maricopa County Animal Care and Control publishes a lost-and-found process for stray dogs. If safely possible, check for identification and use a shelter or vet office to scan for a microchip; start a found-pet report through the county page.",
+      "next": "Follow the agency's current instructions on arranging intake, and confirm which agency covers the exact location. Avoid approaching an animal that seems unsafe. The county’s reporting tools are for reuniting a pet, not an adoption guarantee.",
+      "url": "https://pets.maricopa.gov/162/Lost-Found-Pet",
+      "label": "Maricopa County lost and found pets"
+    },
+    {
+      "route": "/cities/denver/",
+      "control": "/cities/colorado/colorado-springs/",
+      "question": "What paperwork should I bring to reclaim a lost pet at Denver Animal Shelter?",
+      "answer": "Denver directs owners reclaiming a pet impounded by Denver Animal Protection to its animal shelter. Its checklist asks for photo identification with current address, proof of ownership such as photos or veterinary records, and relevant vaccination and sterilization documents.",
+      "next": "Check the shelter's lost-pet database and call to confirm that the animal is there before traveling. Ask about the current redemption fees and required documents; bring proof of address if your ID is outdated.",
+      "url": "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Animal-Shelter/Lost-Pets/Redeem-Your-Pet?lang_update=639311954734461258",
+      "label": "Denver Animal Shelter redemption checklist"
+    },
+    {
+      "route": "/cities/connecticut/hartford/",
+      "control": "/cities/connecticut/new-haven/",
+      "question": "How do I arrange an adoption through Hartford Animal Control?",
+      "answer": "The City of Hartford requires an appointment with its Animal Control Officer for adoption. The city lists the adoption contact as 860-757-4395 and says its adoptable impounded dogs are housed at the Simon Foundation in Bloomfield.",
+      "next": "Call the city first rather than arriving at the housing facility unannounced. Ask whether the animal is still available and confirm the current fee and accepted payment method directly with the officer.",
+      "url": "https://www.hartfordct.gov/Government/Departments/Police/Police-Services/Animal-Control",
+      "label": "Hartford Animal Control adoption instructions"
+    },
+    {
+      "route": "/cities/connecticut/east-hartford/",
+      "control": "/cities/connecticut/new-britain/",
+      "question": "Can I apply for my first East Hartford dog license online?",
+      "answer": "East Hartford's Town Clerk says its online form is for renewals only. For a new license, it directs owners to the downloadable application and mail-in instructions.",
+      "next": "Use the town’s current form and checklist, including current rabies documentation and any applicable sterilization certificate. Check the accepted payment method, required return envelope and current charges before mailing anything.",
+      "url": "https://www.easthartfordct.gov/town-clerk/pages/dog-licensing",
+      "label": "East Hartford dog licensing"
+    },
+    {
+      "route": "/cities/minnesota/bloomington/",
+      "control": "/cities/minnesota/rochester/",
+      "question": "What should a renter bring before adopting from Bloomington Animal Shelter?",
+      "answer": "Bloomington's city shelter asks adopters to show identification with their current address and phone number. It also says renters need their landlord's permission before bringing an adopted animal home.",
+      "next": "Confirm the current adoption hours and availability with the shelter before traveling. Have the landlord's consent and identification ready and ask about the adoption contract and follow-up documentation.",
+      "url": "https://www.bloomingtonmn.gov/pd/bloomington-animal-shelter",
+      "label": "Bloomington Animal Shelter adoption details"
+    },
+    {
+      "route": "/cities/nebraska/omaha/",
+      "control": "/cities/nebraska/lincoln/",
+      "question": "Are there alternatives to surrendering my pet in Omaha if I cannot afford supplies?",
+      "answer": "The Nebraska Humane Society publishes an alternatives-to-surrender resource for owners facing financial or housing difficulties. It identifies pet-food assistance among the support options that may help people keep a pet.",
+      "next": "Contact the organization to ask about current eligibility, availability and pickup instructions before making a trip. If your circumstances involve urgent veterinary care, contact a veterinary clinic promptly rather than waiting for supply assistance.",
+      "url": "https://www.nehumanesociety.org/assets/files/alternatives-to-surrendering.pdf",
+      "label": "Nebraska Humane Society alternatives to surrender"
+    },
+    {
+      "route": "/cities/rhode-island/pawtucket/",
+      "control": "/cities/rhode-island/providence/",
+      "question": "How do I apply for a dog license in Pawtucket?",
+      "answer": "Pawtucket's City Clerk publishes an online application for dog licensing and says a user account is needed. Its current instructions say applications are processed online, with assistance available from the Clerk's office.",
+      "next": "Use the official link rather than a third-party license seller. Check current document requirements and payment instructions before applying; contact the Clerk if you need help completing the application.",
+      "url": "https://pawtucketri.gov/city-clerks-office/dog-licenses/",
+      "label": "Pawtucket City Clerk dog licenses"
+    },
+    {
+      "route": "/cities/south-dakota/rapid-city/",
+      "control": "/cities/south-dakota/sioux-falls/",
+      "question": "What vaccination document do I need when renewing a pet license near Rapid City?",
+      "answer": "The Humane Society of the Black Hills publishes licensing instructions for Pennington County pets. Its mail-in renewal checklist calls for a copy of a current rabies vaccination certificate issued by the pet's veterinarian.",
+      "next": "Check with the licensing office for the current form, annual fees and mailing or in-person options. If your address is outside Pennington County, verify the appropriate licensing agency rather than assuming the Rapid City process applies.",
+      "url": "https://www.hsbh.org/licensing/",
+      "label": "Humane Society of the Black Hills licensing"
+    },
+    {
+      "route": "/cities/seattle/",
+      "control": "/cities/washington/tacoma/",
+      "question": "Can Seattle Animal Shelter update my contact information when someone else is caring for my pet?",
+      "answer": "Seattle Animal Shelter's pet-licensing page says owners can notify the licensing office when a different person cares for their pet during a vacation. The city explains that accurate contact information helps reunite lost pets.",
+      "next": "Use the city's licensing contact information to ask how to record temporary care details and update your own contact information. Confirm how to access or renew your license through the current city process.",
+      "url": "https://www.seattle.gov/animal-shelter/license",
+      "label": "Seattle Animal Shelter pet licensing"
+    },
+    {
+      "route": "/cities/washington/federal-way/",
+      "control": "/cities/washington/bellevue/",
+      "question": "Can I pay for my Federal Way pet license without using the online credit-card form?",
+      "answer": "Yes. Federal Way's licensing page lists alternatives to credit-card checkout on its website, including a mailed check, an in-person payment and Visa payment by telephone.",
+      "next": "Check the official page for current payment instructions and contact details. Make sure your home is inside the city limits before applying; contact the licensing agency for your address if it is not.",
+      "url": "https://www.federalwaywa.gov/page/animal-licensing",
+      "label": "Federal Way pet licensing payment options"
+    }
+  ]
+}
